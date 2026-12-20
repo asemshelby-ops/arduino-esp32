@@ -372,6 +372,98 @@ This function is used to setup and start fade for the LEDC pin with interrupt us
 This function will return ``true`` if configuration is successful and fade start.
 If ``false`` is returned, error occurs and LEDC fade was not configured / started.
 
+ledcSetGammaTable
+*****************
+
+This function sets a custom gamma correction lookup table for gamma curve fading.
+The lookup table should contain normalized values (0.0 to 1.0) representing the gamma-corrected brightness curve.
+
+.. note::
+    Gamma curve fade functions are only available on ESP32 variants that support ``SOC_LEDC_GAMMA_CURVE_FADE_SUPPORTED``.
+    The lookup table array must remain valid for as long as gamma fading is used.
+
+.. code-block:: arduino
+
+    bool ledcSetGammaTable(const float *gamma_table, uint16_t size);
+
+* ``gamma_table`` pointer to array of float values (0.0 to 1.0).
+* ``size`` number of entries in the lookup table.
+
+This function will return ``true`` if the gamma table was successfully set, ``false`` otherwise.
+
+ledcClearGammaTable
+*******************
+
+This function clears the current gamma correction lookup table.
+After calling this, gamma correction uses mathematical calculation with the default gamma factor (2.8).
+
+.. code-block:: arduino
+
+    void ledcClearGammaTable(void);
+
+ledcSetGammaFactor
+******************
+
+This function sets the gamma factor for gamma correction.
+
+.. code-block:: arduino
+
+    void ledcSetGammaFactor(float factor);
+
+* ``factor`` gamma factor to use for gamma correction.
+
+ledcFadeGamma
+*************
+
+This function is used to setup and start a gamma curve fade on a given LEDC pin.
+Gamma correction makes LED brightness changes appear more gradual to human eyes.
+
+.. code-block:: arduino
+
+    bool ledcFadeGamma(uint8_t pin, uint32_t start_duty, uint32_t target_duty, int max_fade_time_ms);
+
+* ``pin`` select LEDC pin.
+* ``start_duty`` initial duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``target_duty`` target duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``max_fade_time_ms`` maximum fade time in milliseconds.
+
+This function will return ``true`` if gamma fade was successfully set and started, ``false`` otherwise.
+
+ledcFadeGammaWithInterrupt
+**************************
+
+This function is used to setup and start a gamma curve fade on a given LEDC pin with a callback function.
+
+.. code-block:: arduino
+
+    bool ledcFadeGammaWithInterrupt(uint8_t pin, uint32_t start_duty, uint32_t target_duty, int max_fade_time_ms, void (*userFunc)(void));
+
+* ``pin`` select LEDC pin.
+* ``start_duty`` initial duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``target_duty`` target duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``max_fade_time_ms`` maximum fade time in milliseconds.
+* ``userFunc`` callback function to be called after fade is finished.
+
+This function will return ``true`` if gamma fade was successfully set and started, ``false`` otherwise.
+
+ledcFadeGammaWithInterruptArg
+*****************************
+
+This function is used to setup and start a gamma curve fade on a given LEDC pin with a callback function and argument.
+
+.. code-block:: arduino
+
+    bool ledcFadeGammaWithInterruptArg(uint8_t pin, uint32_t start_duty, uint32_t target_duty, int max_fade_time_ms, void (*userFunc)(void *), void *arg);
+
+* ``pin`` select LEDC pin.
+* ``start_duty`` initial duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``target_duty`` target duty cycle of the fade. Valid range is [0, 2 ^ ``resolution``] (inclusive, full on).
+* ``max_fade_time_ms`` maximum fade time in milliseconds.
+* ``userFunc`` callback function to be called after fade is finished.
+* ``arg`` argument to be passed to the callback function.
+
+This function will return ``true`` if gamma fade was successfully set and started, ``false`` otherwise.
+
 analogWrite
 ***********
 
